@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>JPC 辦桌座位圖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #F1E3C4;
+            --paper: #FBF6EC;
+            --red: #A8372C;
+            --red-deep: #7A2218;
+            --green: #2F5446;
+            --mustard: #D8A23E;
+            --coffee: #2A1F17;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            background: var(--coffee);
+            color: var(--coffee);
+            font-family: 'Noto Sans TC', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body { overflow-x: hidden; }
+        .serif { font-family: 'Noto Serif TC', serif; }
+
+        #brick-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.85);
+        }
+
+        main {
+            position: relative;
+            z-index: 2;
+            max-width: 64rem;
+            margin: 0 auto;
+            padding: calc(env(safe-area-inset-top, 0px) + 52px) 12px calc(env(safe-area-inset-bottom, 0px) + 24px);
+        }
+
+        .vintage-card {
+            background-color: var(--cream);
+            background-image: radial-gradient(rgba(42, 31, 23, 0.08) 1px, transparent 0);
+            background-size: 24px 24px;
+            border: 2px solid var(--mustard);
+            box-shadow: 0 8px 20px rgba(42, 31, 23, 0.45), inset 0 0 0 1px var(--coffee);
+            border-radius: 6px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--red);
+            color: var(--cream);
+            font-family: 'Noto Serif TC', serif;
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 3px;
+        }
+        .rule { width: 80px; height: 2px; background: var(--mustard); margin: 6px auto 0; }
+
+        .head { text-align: center; padding: 18px 16px 6px; }
+        .head h1 {
+            margin: 6px 0 2px;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 26px;
+            letter-spacing: 0.12em;
+            color: var(--red);
+        }
+        .head p { margin: 4px 0 0; font-size: 12px; color: var(--green); }
+
+        /* ===== search ===== */
+        .search {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px 4px;
+            max-width: 28rem;
+            margin: 0 auto;
+        }
+        .search input {
+            flex: 1;
+            min-width: 0;
+            font: 500 14px 'Noto Sans TC', sans-serif;
+            padding: 9px 12px;
+            color: var(--coffee);
+            background: var(--paper);
+            border: 1px solid rgba(216, 162, 62, 0.8);
+            border-radius: 6px;
+            outline: none;
+        }
+        .search input:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+        .search-hint {
+            min-height: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--green);
+            padding: 4px 16px 0;
+        }
+        .search-hint b { color: var(--red); font-family: 'Noto Serif TC', serif; }
+
+        /* ===== stage ===== */
+        .stage {
+            margin: 12px 16px 6px;
+            padding: 10px 0;
+            text-align: center;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: 0.5em;
+            text-indent: 0.5em;
+            color: var(--cream);
+            background: var(--red-deep);
+            border: 1.5px solid var(--mustard);
+            border-radius: 4px 4px 28px 28px;
+            box-shadow: 3px 3px 0 var(--coffee);
+        }
+
+        /* ===== table grid ===== */
+        .floor {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px 8px;
+            padding: 16px 14px 20px;
+        }
+        @media (min-width: 640px) {
+            .floor { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 14px 10px; }
+            .head h1 { font-size: 32px; }
+        }
+        .tbl {
+            appearance: none;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--red);
+            background: var(--paper);
+            border: 2.5px solid var(--mustard);
+            box-shadow: 0 3px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: clamp(16px, 4.6vw, 24px);
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background 0.15s ease;
+        }
+        .tbl:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25); }
+        .tbl:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25); }
+        .tbl:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+        .tbl.hit {
+            background: var(--red);
+            color: var(--cream);
+            border-color: var(--cream);
+        }
+        .tbl.dim { opacity: 0.35; }
+        @media (min-width: 640px) { .tbl { font-size: clamp(15px, 2.2vw, 22px); } }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px 16px;
+            font-size: 12px;
+            color: var(--green);
+        }
+        .legend i {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--mustard);
+        }
+
+        /* ===== zoom modal ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+            background: rgba(42, 31, 23, 0.82);
+        }
+        .overlay.open { display: flex; }
+        .zoom-card {
+            position: relative;
+            width: 100%;
+            max-width: 26rem;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 14px 12px;
+            animation: zoomIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.82); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) { .zoom-card { animation: none; } .tbl { transition: none; } }
+
+        .close-x {
+            position: absolute;
+            top: 4px;
+            right: 10px;
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: var(--red);
+            font-size: 26px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .close-x:hover { color: var(--coffee); }
+        .zoom-title { text-align: center; flex-shrink: 0; }
+        .zoom-title h2 {
+            margin: 4px 0 0;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 22px;
+            color: var(--red);
+        }
+
+        .round {
+            position: relative;
+            flex-shrink: 0;
+            width: min(62vw, 220px);
+            aspect-ratio: 1 / 1;
+            margin: 10px auto 6px;
+        }
+        .round .top {
+            position: absolute;
+            inset: 22%;
+            border-radius: 50%;
+            background: var(--red-deep);
+            border: 3px solid var(--mustard);
+            box-shadow: 0 4px 0 var(--coffee), inset 0 0 0 4px rgba(241, 227, 196, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 40px;
+            color: var(--cream);
+        }
+        .seat {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            margin: -13px 0 0 -13px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--mustard);
+            color: var(--coffee);
+            font: 700 11px 'Noto Serif TC', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .seat.empty { opacity: 0.45; border-style: dashed; }
+
+        .names {
+            list-style: none;
+            margin: 6px 0 0;
+            padding: 6px 10px;
+            overflow-y: auto;
+            background: var(--paper);
+            border: 1px solid rgba(216, 162, 62, 0.5);
+            border-radius: 6px;
+            box-shadow: inset 0 1px 4px rgba(42, 31, 23, 0.12);
+            -webkit-overflow-scrolling: touch;
+        }
+        .names li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 2px;
+            font-size: 15px;
+            border-bottom: 1px dashed rgba(216, 162, 62, 0.6);
+        }
+        .names li:last-child { border-bottom: 0; }
+        .names .no {
+            flex: 0 0 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--red);
+            color: var(--cream);
+            font: 700 12px 'Noto Serif TC', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .names .nm { font-weight: 500; color: var(--coffee); }
+        .names li.blank .nm { color: rgba(47, 84, 70, 0.55); }
+        .names li.match { background: rgba(168, 55, 44, 0.12); border-radius: 4px; }
+        .names li.match .nm { color: var(--red); font-weight: 700; }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            flex-shrink: 0;
+        }
+        .stamp-btn {
+            appearance: none;
+            background: var(--red-deep);
+            color: var(--cream);
+            border: 1.5px solid var(--mustard);
+            box-shadow: 3px 3px 0 var(--coffee);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 13px;
+            border-radius: 6px;
+            padding: 8px 14px;
+            cursor: pointer;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out;
+        }
+        .stamp-btn:hover { transform: translateY(-2px); box-shadow: 4px 5px 0 var(--coffee); }
+        .stamp-btn:active { transform: translateY(2px); box-shadow: 1px 1px 0 var(--coffee); }
+        .stamp-btn:focus-visible, .close-x:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+        /* ===== language toggle ===== */
+        .lang-toggle {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 8px);
+            right: calc(env(safe-area-inset-right, 0px) + 8px);
+            z-index: 70;
+            display: flex;
+            border: 1px solid var(--mustard);
+            border-radius: 6px;
+            overflow: hidden;
+            background: rgba(42, 31, 23, 0.88);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+        .lang-toggle button {
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 11px;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            min-width: 34px;
+            padding: 8px 10px;
+            color: var(--cream);
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+        }
+        .lang-toggle button + button { border-left: 1px solid rgba(216, 162, 62, 0.6); }
+        .lang-toggle button:hover { background: rgba(216, 162, 62, 0.2); }
+        .lang-toggle button[aria-pressed="true"] { background: var(--red); }
+        .lang-toggle button:focus-visible { outline: 2px solid var(--mustard); outline-offset: -3px; }
+        .overlay.open ~ .lang-toggle { display: none; }
+    </style>
+</head>
+<body>
+    <canvas id="brick-canvas"></canvas>
+    <div class="vignette"></div>
+
+    <main>
+        <section class="vintage-card">
+            <div class="head">
+                <span class="badge" data-i18n="badge">辦桌入席</span>
+                <h1>座位圖</h1>
+                <div class="rule"></div>
+                <p data-i18n="sub">點選桌號，放大查看同桌名單。</p>
+            </div>
+
+            <div class="search">
+                <input id="q" type="search" inputmode="search" autocomplete="off"
+                       placeholder="輸入姓名，找到你的桌次" data-i18n-ph="ph" aria-label="搜尋姓名">
+            </div>
+            <div class="search-hint" id="hint" aria-live="polite"></div>
+
+            <div class="stage" data-i18n="stage">舞台</div>
+
+            <div class="floor" id="floor"></div>
+
+            <div class="legend"><i></i><span data-i18n="legend">圓桌 = 一桌，點一下看名單</span></div>
+        </section>
+    </main>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="zoom-h">
+        <div class="vintage-card zoom-card" id="zoom-card">
+            <button class="close-x" id="close-x" aria-label="關閉" data-i18n-aria="close">×</button>
+            <div class="zoom-title">
+                <span class="badge" data-i18n="zoomBadge">同桌名單</span>
+                <h2 id="zoom-h"></h2>
+                <div class="rule"></div>
+            </div>
+            <div class="round" id="round"></div>
+            <ul class="names" id="names"></ul>
+            <div class="nav">
+                <button class="stamp-btn" id="prev" data-i18n="prev">‹ 上一桌</button>
+                <button class="stamp-btn" id="close-btn" data-i18n="close">關閉</button>
+                <button class="stamp-btn" id="next" data-i18n="next">下一桌 ›</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="lang-toggle" id="lang-toggle" role="group" aria-label="切換語言 / Switch language" translate="no">
+        <button type="button" data-lang="zh" aria-pressed="true">中</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+
+    <script>
+        /* =====================================================
+           名單資料 / Guest list
+           格式：桌號: ['姓名1', '姓名2', ...]（每桌最多 SEATS 位）
+           沒填的桌次會顯示「名單尚未公布」。
+           ===================================================== */
+        const TABLE_COUNT = 50;
+        const SEATS = 10;
+        const TABLE_DATA = {
+            // 1: ['王小明', '李小華', '陳大文'],
+            // 2: ['...'],
+        };
+
+        const I18N = {
+            zh: {
+                badge: '辦桌入席', sub: '點選桌號，放大查看同桌名單。',
+                ph: '輸入姓名，找到你的桌次', stage: '舞台',
+                legend: '圓桌 = 一桌，點一下看名單', zoomBadge: '同桌名單',
+                prev: '‹ 上一桌', next: '下一桌 ›', close: '關閉',
+                tableName: n => n + ' 號桌', tableAria: n => '第 ' + n + ' 桌',
+                blank: '（空位）', pending: '名單尚未公布',
+                found: (name, t) => '「' + name + '」在 ' + t + ' 號桌',
+                foundMany: (c, t) => '找到 ' + c + ' 位，在 ' + t + ' 號桌',
+                none: '找不到這個名字，請確認姓名'
+            },
+            en: {
+                badge: 'Seating', sub: 'Tap a table number to enlarge and see who sits there.',
+                ph: 'Type your name to find your table', stage: 'STAGE',
+                legend: 'Each circle is one table. Tap to see the list.', zoomBadge: 'Table guests',
+                prev: '‹ Prev', next: 'Next ›', close: 'Close',
+                tableName: n => 'Table ' + n, tableAria: n => 'Table ' + n,
+                blank: '(Empty seat)', pending: 'List not yet announced',
+                found: (name, t) => '“' + name + '” is at Table ' + t,
+                foundMany: (c, t) => c + ' matches, at Table ' + t,
+                none: 'No match. Please check the spelling.'
+            }
+        };
+        const T = { zh: 'JPC 辦桌座位圖', en: 'JPC Banquet Seating Chart' };
+        const LANG_KEY = 'jpc-lang';
+        let lang = 'zh';
+        let current = null;
+        let query = '';
+
+        const $ = id => document.getElementById(id);
+        const norm = s => s.toLowerCase().replace(/\s+/g, '');
+
+        function guests(n) { return (TABLE_DATA[n] || []).filter(Boolean); }
+
+        function matchedTables() {
+            const q = norm(query);
+            if (!q) return [];
+            const out = [];
+            for (let n = 1; n <= TABLE_COUNT; n++) {
+                if (guests(n).some(g => norm(g).includes(q))) out.push(n);
+            }
+            return out;
+        }
+
+        /* ---------- floor ---------- */
+        function buildFloor() {
+            const floor = $('floor');
+            for (let n = 1; n <= TABLE_COUNT; n++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'tbl';
+                b.dataset.n = n;
+                b.textContent = n;
+                b.addEventListener('click', () => openTable(n));
+                floor.appendChild(b);
+            }
+        }
+
+        function refreshFloor() {
+            const hits = matchedTables();
+            const hint = $('hint');
+            const t = I18N[lang];
+            document.querySelectorAll('.tbl').forEach(b => {
+                const n = +b.dataset.n;
+                b.setAttribute('aria-label', t.tableAria(n));
+                const isHit = hits.includes(n);
+                b.classList.toggle('hit', isHit);
+                b.classList.toggle('dim', hits.length > 0 && !isHit);
+            });
+            if (!query.trim()) hint.textContent = '';
+            else if (!hits.length) hint.textContent = t.none;
+            else if (hits.length === 1) {
+                const q = norm(query);
+                const g = guests(hits[0]).filter(x => norm(x).includes(q));
+                hint.innerHTML = '';
+                const msg = g.length === 1 ? t.found(g[0], hits[0]) : t.foundMany(g.length, hits[0]);
+                hint.textContent = msg;
+            } else hint.textContent = hits.map(n => t.tableName(n)).join('、');
+        }
+
+        /* ---------- zoom ---------- */
+        function openTable(n) {
+            current = n;
+            renderTable();
+            $('overlay').classList.add('open');
+            $('close-btn').focus();
+        }
+        function closeTable() {
+            $('overlay').classList.remove('open');
+            const b = document.querySelector('.tbl[data-n="' + current + '"]');
+            if (b) b.focus();
+            current = null;
+        }
+        function step(d) {
+            current = ((current - 1 + d + TABLE_COUNT) % TABLE_COUNT) + 1;
+            renderTable();
+        }
+
+        function renderTable() {
+            const t = I18N[lang];
+            const list = guests(current);
+            const q = norm(query);
+            $('zoom-h').textContent = t.tableName(current);
+
+            // round table with seats
+            const round = $('round');
+            round.innerHTML = '<div class="top">' + current + '</div>';
+            for (let i = 0; i < SEATS; i++) {
+                const a = (i / SEATS) * Math.PI * 2 - Math.PI / 2;
+                const s = document.createElement('div');
+                s.className = 'seat' + (list[i] ? '' : ' empty');
+                s.style.left = (50 + 43 * Math.cos(a)) + '%';
+                s.style.top = (50 + 43 * Math.sin(a)) + '%';
+                s.textContent = i + 1;
+                round.appendChild(s);
+            }
+
+            // name list
+            const ul = $('names');
+            ul.innerHTML = '';
+            if (!list.length) {
+                const li = document.createElement('li');
+                li.className = 'blank';
+                li.innerHTML = '<span class="nm"></span>';
+                li.firstChild.textContent = t.pending;
+                ul.appendChild(li);
+            } else {
+                for (let i = 0; i < SEATS; i++) {
+                    const name = list[i];
+                    const li = document.createElement('li');
+                    li.className = name ? (q && norm(name).includes(q) ? 'match' : '') : 'blank';
+                    const no = document.createElement('span');
+                    no.className = 'no';
+                    no.textContent = i + 1;
+                    const nm = document.createElement('span');
+                    nm.className = 'nm';
+                    nm.textContent = name || t.blank;
+                    li.append(no, nm);
+                    ul.appendChild(li);
+                }
+            }
+            fitList();
+        }
+
+        function fitList() {
+            const card = $('zoom-card');
+            const ul = $('names');
+            ul.style.maxHeight = '';
+            const room = card.clientHeight - ($('round').offsetHeight + 190);
+            ul.style.maxHeight = Math.max(120, room) + 'px';
+        }
+
+        /* ---------- language ---------- */
+        function setLang(l, persist) {
+            lang = l === 'en' ? 'en' : 'zh';
+            const t = I18N[lang];
+            document.documentElement.lang = lang === 'en' ? 'en' : 'zh-TW';
+            document.title = T[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t[el.dataset.i18n]; });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t[el.dataset.i18nPh]; });
+            document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+            document.querySelector('.head h1').textContent = lang === 'en' ? 'Seating Chart' : '座位圖';
+            document.querySelectorAll('#lang-toggle button').forEach(b =>
+                b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+            if (persist) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
+            refreshFloor();
+            if (current) renderTable();
+        }
+
+        /* ---------- brick wall (same as the invitation page) ---------- */
+        function drawBrickWall() {
+            const canvas = $('brick-canvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width = window.innerWidth;
+            const height = canvas.height = window.innerHeight;
+            let seed = 12345;
+            const random = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+
+            ctx.fillStyle = '#3a271f';
+            ctx.fillRect(0, 0, width, height);
+
+            const cols = 6;
+            const brickHeight = Math.max(28, Math.min(56, height / 14));
+            const brickWidth = width / cols;
+            const mortarH = brickHeight * 0.12;
+            const mortarW = mortarH;
+
+            for (let row = -1; row <= height / brickHeight + 2; row++) {
+                const offsetX = (row % 2 !== 0) ? -brickWidth * 0.5 : 0;
+                for (let col = -1; col <= cols + 1; col++) {
+                    const bx = col * brickWidth + offsetX;
+                    const by = row * brickHeight;
+                    const bw = brickWidth - mortarW;
+                    const bh = brickHeight - mortarH;
+                    if (bx + bw < 0 || bx > width || by + bh < 0 || by > height) continue;
+                    const r = random();
+                    const base = r < 0.15 ? '#8A2A20' : r < 0.4 ? '#9E3228' : r < 0.8 ? '#A8372C' : '#B84535';
+                    ctx.save();
+                    ctx.translate(bx, by);
+                    ctx.fillStyle = base;
+                    ctx.beginPath();
+                    ctx.roundRect(0, 0, bw, bh, [2 + (random() > 0.5 ? 1 : 0)]);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            const grad = ctx.createLinearGradient(0, 0, 0, height);
+            grad.addColorStop(0, 'rgba(42, 31, 23, 0.4)');
+            grad.addColorStop(0.35, 'rgba(42, 31, 23, 0.2)');
+            grad.addColorStop(1, 'rgba(42, 31, 23, 0.05)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, width, height);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.fillRect(0, 0, width, height);
+        }
+
+        /* ---------- init ---------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            drawBrickWall();
+            buildFloor();
+
+            $('q').addEventListener('input', e => { query = e.target.value; refreshFloor(); });
+            $('close-x').addEventListener('click', closeTable);
+            $('close-btn').addEventListener('click', closeTable);
+            $('prev').addEventListener('click', () => step(-1));
+            $('next').addEventListener('click', () => step(1));
+            $('overlay').addEventListener('click', e => { if (e.target === $('overlay')) closeTable(); });
+
+            document.addEventListener('keydown', e => {
+                if (!current) return;
+                if (e.key === 'Escape') closeTable();
+                else if (e.key === 'ArrowLeft') step(-1);
+                else if (e.key === 'ArrowRight') step(1);
+            });
+
+            let rt;
+            window.addEventListener('resize', () => {
+                clearTimeout(rt);
+                rt = setTimeout(() => { drawBrickWall(); if (current) fitList(); }, 120);
+            });
+
+            document.querySelectorAll('#lang-toggle button').forEach(b =>
+                b.addEventListener('click', () => setLang(b.dataset.lang, true)));
+
+            let initial = 'zh';
+            try {
+                const q = new URLSearchParams(location.search).get('lang');
+                const saved = localStorage.getItem(LANG_KEY);
+                if (q === 'en' || q === 'zh') initial = q;
+                else if (saved === 'en' || saved === 'zh') initial = saved;
+            } catch (e) {}
+            setLang(initial, false);
+        });
+    </script>
+</body>
+</html>
