@@ -499,7 +499,7 @@
            格式：桌號: ['姓名1', '姓名2', ...]（每桌最多 SEATS 位）
            沒填的桌次會顯示「名單尚未公布」。
            ===================================================== */
-        const TABLE_COUNT = 39;
+        const TABLE_COUNT = 40;
         // 每排 6 桌（版面用 12 欄、每桌佔 2 欄，最後一排不足 6 桌時置中）
         // 第一排（靠近舞台）的排列順序，其餘依序每排 6 桌
         const FIRST_ROW = [6, 4, 2, 1, 3, 5];
@@ -546,7 +546,9 @@
         // 特殊桌：不顯示名單（貴賓席）
         const SPECIAL = {
             1: { short: { zh: '主桌1', en: 'Head 1' }, full: { zh: '主桌1', en: 'Head Table 1' } },
-            2: { short: { zh: '主桌2', en: 'Head 2' }, full: { zh: '主桌2', en: 'Head Table 2' } }
+            2: { short: { zh: '主桌2', en: 'Head 2' }, full: { zh: '主桌2', en: 'Head Table 2' } },
+            40: { short: { zh: '酒水桌', en: 'Drinks' }, full: { zh: '酒水桌', en: 'Drinks Table' },
+                  note: { zh: '酒水區，不安排座位', en: 'Drinks station, no seating' }, noSeats: true }
         };
 
         const I18N = {
@@ -671,7 +673,7 @@
             // round table with seats
             const round = $('round');
             round.innerHTML = '<div class="top' + (sp ? ' special' : '') + '">' + (sp ? sp.short[lang] : current) + '</div>';
-            for (let i = 0; i < SEATS; i++) {
+            for (let i = 0; i < (sp && sp.noSeats ? 0 : SEATS); i++) {
                 const a = (i / SEATS) * Math.PI * 2 - Math.PI / 2;
                 const s = document.createElement('div');
                 s.className = 'seat' + (list[i] || sp ? '' : ' empty');
@@ -688,7 +690,7 @@
                 const li = document.createElement('li');
                 li.className = 'blank';
                 li.innerHTML = '<span class="nm"></span>';
-                li.firstChild.textContent = sp ? t.reserved : t.pending;
+                li.firstChild.textContent = sp ? (sp.note ? sp.note[lang] : t.reserved) : t.pending;
                 ul.appendChild(li);
             } else {
                 for (let i = 0; i < SEATS; i++) {
