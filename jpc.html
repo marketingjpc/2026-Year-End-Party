@@ -271,6 +271,327 @@
         html[lang="en"] .tracking-wider,
         html[lang="en"] [class*="tracking-["] { letter-spacing: 0.06em; }
         html[lang="en"] .merchant-en { display: none; }
+
+        /* ================= SCENE 7: 座位圖 (seating chart) ================= */
+        #scene-7, .st-overlay {
+            --cream: #F1E3C4; --paper: #FBF6EC; --red: #A8372C; --red-deep: #7A2218;
+            --green: #2F5446; --mustard: #D8A23E; --coffee: #2A1F17;
+        }
+        #scene-7 input, #scene-7 button { font-family: inherit; }
+        #scene-7 input { user-select: text; -webkit-user-select: text; }
+        #scene-7 .scene-content { padding-top: 2.75rem; }
+        .st-overlay.st-open ~ .lang-toggle { display: none; }
+.st-badge {
+            display: inline-block;
+            background: var(--red);
+            color: var(--cream);
+            font-family: 'Noto Serif TC', serif;
+            font-size: 12px;
+            padding: 2px 12px;
+            border-radius: 3px;
+        }
+.st-rule { width: 80px; height: 2px; background: var(--mustard); margin: 6px auto 0; }
+.st-head { text-align: center; padding: 18px 16px 6px; }
+.st-head h1 {
+            margin: 6px 0 2px;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 26px;
+            letter-spacing: 0.12em;
+            color: var(--red);
+        }
+.st-head p { margin: 4px 0 0; font-size: 12px; color: var(--green); }
+.st-search {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px 4px;
+            max-width: 28rem;
+            margin: 0 auto;
+        }
+.st-search input {
+            flex: 1;
+            min-width: 0;
+            font: 500 14px 'Noto Sans TC', sans-serif;
+            padding: 9px 12px;
+            color: var(--coffee);
+            background: var(--paper);
+            border: 1px solid rgba(216, 162, 62, 0.8);
+            border-radius: 6px;
+            outline: none;
+        }
+.st-search input:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+.st-search-hint {
+            min-height: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--green);
+            padding: 4px 16px 0;
+        }
+.st-search-hint b { color: var(--red); font-family: 'Noto Serif TC', serif; }
+.st-venue {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 34px;
+            gap: 0 6px;
+            max-width: 38rem;
+            margin: 12px auto 0;
+            padding: 0 14px;
+        }
+.st-venue .st-cab {
+            grid-column: 1; grid-row: 1;
+            justify-self: center;
+            width: 36%;
+            padding: 8px 0;
+            text-align: center;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.3em;
+            text-indent: 0.3em;
+            color: var(--cream);
+            background: var(--green);
+            border: 1.5px solid var(--mustard);
+            border-bottom: 0;
+            border-radius: 4px 4px 0 0;
+        }
+.st-venue .st-stage {
+            grid-column: 1; grid-row: 2;
+            justify-self: center;
+            width: 62%;
+            padding: 12px 0;
+            text-align: center;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: 0.4em;
+            text-indent: 0.4em;
+            color: var(--cream);
+            background: var(--red-deep);
+            border: 1.5px solid var(--mustard);
+            border-radius: 4px 4px 28px 28px;
+            box-shadow: 3px 3px 0 var(--coffee);
+        }
+.st-venue .st-zone {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.2;
+            color: var(--coffee);
+            background: var(--paper);
+            border: 1.5px dashed var(--mustard);
+            border-radius: 4px;
+        }
+.st-venue .st-backdoor { grid-column: 2; grid-row: 1; align-self: start; padding: 4px 0; }
+.st-venue .st-kitchen-side {
+            grid-column: 2; grid-row: 3;
+            align-self: end;
+            height: 46%;
+            margin-bottom: 20px;
+            writing-mode: vertical-rl;
+            letter-spacing: 0.3em;
+        }
+.st-venue .st-kitchen-bottom {
+            grid-column: 1 / 3; grid-row: 4;
+            justify-self: end;
+            width: 40%;
+            padding: 12px 0;
+            margin-bottom: 8px;
+        }
+.st-floor {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 12px 6px;
+            padding: 16px 0 20px;
+            grid-column: 1; grid-row: 3;
+        }
+@media (min-width: 640px) {
+            .st-floor { gap: 16px 12px; }
+            .st-head h1 { font-size: 32px; }
+        }
+.st-floor .st-tbl { grid-column: span 2; }
+.st-tbl {
+            appearance: none;
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            padding: 0;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--red);
+            background: var(--paper);
+            border: 2.5px solid var(--mustard);
+            box-shadow: 0 3px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25);
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: clamp(14px, 4vw, 24px);
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background 0.15s ease;
+        }
+.st-tbl:hover { transform: translateY(-2px); box-shadow: 0 5px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25); }
+.st-tbl:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--coffee), inset 0 0 0 3px rgba(216, 162, 62, 0.25); }
+.st-tbl:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.st-tbl.st-hit {
+            background: var(--red);
+            color: var(--cream);
+            border-color: var(--cream);
+        }
+.st-tbl.st-dim { opacity: 0.35; }
+.st-tbl.st-special { font-size: clamp(9px, 2.8vw, 16px); letter-spacing: 0; color: var(--red-deep); background: #F1D2CB; border-color: var(--mustard); }
+.st-tbl.st-special.st-hit { background: var(--red); color: var(--cream); }
+@media (min-width: 640px) { .st-tbl { font-size: 24px; } .st-tbl.st-special { font-size: 15px; } }
+.st-legend {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px 16px;
+            font-size: 12px;
+            color: var(--green);
+        }
+.st-legend i {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--mustard);
+        }
+.st-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+            background: rgba(42, 31, 23, 0.82);
+        }
+.st-overlay.st-open { display: flex; }
+.st-zoom-card {
+            position: relative;
+            width: 100%;
+            max-width: 26rem;
+            max-height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 14px 12px;
+            animation: stZoomIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+@keyframes stZoomIn {
+            from { opacity: 0; transform: scale(0.82); }
+            to { opacity: 1; transform: scale(1); }
+        }
+@media (prefers-reduced-motion: reduce) { .st-zoom-card { animation: none; } .st-tbl { transition: none; } }
+.st-close-x {
+            position: absolute;
+            top: 4px;
+            right: 10px;
+            appearance: none;
+            border: 0;
+            background: transparent;
+            color: var(--red);
+            font-size: 26px;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            padding: 4px;
+        }
+.st-close-x:hover { color: var(--coffee); }
+.st-zoom-title { text-align: center; flex-shrink: 0; }
+.st-zoom-title h2 {
+            margin: 4px 0 0;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 22px;
+            color: var(--red);
+        }
+.st-round {
+            position: relative;
+            flex-shrink: 0;
+            width: min(62vw, 220px);
+            aspect-ratio: 1 / 1;
+            margin: 10px auto 6px;
+        }
+.st-round .st-top.st-special { font-size: 20px; background: #F1D2CB; color: var(--red-deep); }
+.st-round .st-top {
+            position: absolute;
+            inset: 22%;
+            border-radius: 50%;
+            background: var(--red-deep);
+            border: 3px solid var(--mustard);
+            box-shadow: 0 4px 0 var(--coffee), inset 0 0 0 4px rgba(241, 227, 196, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif TC', serif;
+            font-weight: 900;
+            font-size: 40px;
+            color: var(--cream);
+        }
+.st-seat {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            margin: -13px 0 0 -13px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 2px solid var(--mustard);
+            color: var(--coffee);
+            font: 700 11px 'Noto Serif TC', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+.st-seat.st-empty { opacity: 0.45; border-style: dashed; }
+.st-names {
+            list-style: none;
+            margin: 6px 0 0;
+            padding: 6px 10px;
+            overflow-y: auto;
+            background: var(--paper);
+            border: 1px solid rgba(216, 162, 62, 0.5);
+            border-radius: 6px;
+            box-shadow: inset 0 1px 4px rgba(42, 31, 23, 0.12);
+            -webkit-overflow-scrolling: touch;
+        }
+.st-names li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 2px;
+            font-size: 15px;
+            border-bottom: 1px dashed rgba(216, 162, 62, 0.6);
+        }
+.st-names li:last-child { border-bottom: 0; }
+.st-names .st-no {
+            flex: 0 0 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--red);
+            color: var(--cream);
+            font: 700 12px 'Noto Serif TC', serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+.st-names .st-nm { font-weight: 500; color: var(--coffee); }
+.st-names .st-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.st-names .st-nm { overflow-wrap: anywhere; line-height: 1.3; }
+.st-names .st-un { font-size: 12px; line-height: 1.3; color: var(--green); overflow-wrap: anywhere; }
+.st-names li.st-blank .st-nm { color: rgba(47, 84, 70, 0.55); }
+.st-names li.st-match { background: rgba(168, 55, 44, 0.12); border-radius: 4px; }
+.st-names li.st-match .st-nm { color: var(--red); font-weight: 700; }
+.st-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 10px;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-2 sm:p-4">
@@ -436,6 +757,10 @@
                                 <button onclick="showScene(4)" class="stamp-btn py-2 px-2 flex flex-col items-center justify-center leading-tight">
                                 <span class="block text-sm">穿搭攻略</span>
                                 <span class="block text-[10px] font-sans font-normal text-[#F1E3C4]/80 mt-0.5">1950s 造型靈感</span>
+                            </button>
+                                <button onclick="showScene(7)" class="stamp-btn col-span-2 py-2 px-2 flex flex-col items-center justify-center leading-tight">
+                                <span class="block text-sm">座位表</span>
+                                <span class="block text-[10px] font-sans font-normal text-[#F1E3C4]/80 mt-0.5">查詢你的桌次・同桌名單</span>
                             </button>
                             </div>
                         </div>
@@ -819,6 +1144,47 @@
             </div>
         </section>
 
+
+        <!-- ========================================== -->
+        <!-- SCENE 7: 座位圖 Seating Chart               -->
+        <!-- ========================================== -->
+        <section id="scene-7" class="scene w-full vignette p-3 sm:p-5 flex flex-col justify-between" aria-hidden="true">
+            <canvas id="brick-canvas-7" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+            <div class="scene-content relative z-10 flex flex-col justify-start w-full h-full py-2">
+
+                <div class="vintage-card w-full max-w-xl mx-auto p-3 sm:p-5 shadow-2xl my-auto">
+                    <div class="st-head">
+                        <span class="st-badge" data-st="badge">宴席座位</span>
+                        <h2 data-st="title" style="margin:6px 0 2px;font-family:'Noto Serif TC',serif;font-weight:900;font-size:26px;letter-spacing:.12em;color:var(--red)">座位圖</h2>
+                        <div class="st-rule"></div>
+                        <p data-st="sub">點選桌號，放大查看同桌名單。</p>
+                    </div>
+
+                    <div class="st-search">
+                        <input id="st-q" type="search" inputmode="search" autocomplete="off"
+                               placeholder="輸入姓名，找到你的桌次" data-st-ph="ph" aria-label="搜尋姓名" data-st-aria="search">
+                    </div>
+                    <div class="st-search-hint" id="st-hint" aria-live="polite"></div>
+
+                    <div class="st-venue">
+                        <div class="st-cab" data-st="cab">車頭</div>
+                        <div class="st-zone st-backdoor" data-st="door">後門</div>
+                        <div class="st-stage" data-st="stage">舞台車</div>
+                        <div class="st-floor" id="st-floor"></div>
+                        <div class="st-zone st-kitchen-side" data-st="kitchen">廚房</div>
+                        <div class="st-zone st-kitchen-bottom" data-st="kitchen">廚房</div>
+                    </div>
+
+                    <div class="st-legend"><i></i><span data-st="legend">圓桌 = 一桌，點一下看名單</span></div>
+
+                    <div class="w-full flex justify-start items-center pt-2 border-t border-[#D8A23E]/40">
+                        <button onclick="showScene(3)" class="secondary-btn px-3 py-1.5 text-xs text-[#2A1F17]" data-st="back">◀ 返回宴席資訊</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
         <!-- ========================================== -->
         <!-- MODALS (Info & Lightbox)                   -->
         <!-- ========================================== -->
@@ -866,6 +1232,25 @@
                     <button onclick="event.stopPropagation(); prevLightboxItem();" class="secondary-btn px-2.5 py-1 text-[#2A1F17]">◀ 上一張</button>
                     <span id="lightbox-counter" class="text-[#2A1F17]">1 / 6</span>
                     <button onclick="event.stopPropagation(); nextLightboxItem();" class="secondary-btn px-2.5 py-1 text-[#2A1F17]">下一張 ▶</button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="st-overlay" id="st-overlay" role="dialog" aria-modal="true" aria-labelledby="st-zoom-h">
+            <div class="vintage-card st-zoom-card" id="st-zoom-card">
+                <button class="st-close-x" id="st-close-x" aria-label="關閉" data-st-aria="close">×</button>
+                <div class="st-zoom-title">
+                    <span class="st-badge" data-st="zoomBadge">同桌名單</span>
+                    <h2 id="st-zoom-h"></h2>
+                    <div class="st-rule"></div>
+                </div>
+                <div class="st-round" id="st-round"></div>
+                <ul class="st-names" id="st-names"></ul>
+                <div class="st-nav">
+                    <button class="stamp-btn px-3 py-2 text-xs" id="st-prev" data-st="prev">‹ 上一桌</button>
+                    <button class="stamp-btn px-3 py-2 text-xs" id="st-close-btn" data-st="close">關閉</button>
+                    <button class="stamp-btn px-3 py-2 text-xs" id="st-next" data-st="next">下一桌 ›</button>
                 </div>
             </div>
         </div>
@@ -1044,6 +1429,7 @@
         function fitScene() {
             const activeScene = document.querySelector('.scene.active');
             if (!activeScene) return;
+            if (activeScene.id === 'scene-7') { const c7 = activeScene.querySelector('.scene-content'); if (c7) c7.style.transform = 'none'; return; }
             if (activeScene.id === 'scene-3') { const c3 = activeScene.querySelector('.scene-content'); if (c3) c3.style.transform = 'none'; return; }
             const content = activeScene.querySelector('.scene-content');
             if (!content) return;
@@ -1066,6 +1452,7 @@
             drawBrickWall('brick-canvas-3');
             drawBrickWall('brick-canvas-6');
             drawBrickWall('brick-canvas-4');
+            drawBrickWall('brick-canvas-7');
             drawTwilightCanvas();
             initScene1Envelope();
             initScene4PhysicalAlbum();
@@ -1086,6 +1473,7 @@
                 drawBrickWall('brick-canvas-3');
                 drawBrickWall('brick-canvas-6');
                 drawBrickWall('brick-canvas-4');
+                drawBrickWall('brick-canvas-7');
                 drawTwilightCanvas();
                 fitScene();
             });
@@ -1094,6 +1482,7 @@
                 drawBrickWall('brick-canvas-3');
                 drawBrickWall('brick-canvas-6');
                 drawBrickWall('brick-canvas-4');
+                drawBrickWall('brick-canvas-7');
                 drawTwilightCanvas();
                 fitScene();
             }, 200));
@@ -1129,6 +1518,8 @@
                         }, 1350);
                     }
                 }
+
+                if (sceneNum === 7 && window.seatingInit) window.seatingInit();
 
                 if (sceneNum === 5) {
                     startCountdown();
@@ -1628,6 +2019,261 @@
             });
         }
     </script>
+
+    <script>
+    /* ===== 座位圖 Seating chart (scene 7) ===== */
+    (function () {
+        const TABLE_COUNT = 40;
+                // 每排 6 桌（版面用 12 欄、每桌佔 2 欄，最後一排不足 6 桌時置中）
+                // 第一排（靠近舞台）的排列順序，其餘依序每排 6 桌
+                const FIRST_ROW = [6, 4, 2, 1, 3, 5];
+                const SEATS = 10;
+                const TABLE_DATA = {
+                    3: ["JC貴賓吉他老師伉儷|貴賓", "JC貴賓吉他老師伉儷 之眷屬|貴賓", "JC貴賓草編|貴賓", "JC貴賓草編助手|貴賓", "JC貴賓草編助手|貴賓", "JC貴賓吉他老師2|貴賓", "JC貴賓吉他老師2 之眷屬|貴賓"],
+                    4: ["張騏堯Jimmy|DNT-SPM一部", "張騏堯Jimmy 之眷屬|DNT-SPM一部", "陳梓安Ryan|DNT三部", "陳麗君|DNT四部", "Diana Wang 汪伶璇|SCI三部", "葉欣薇|採購部", "潘泓銘|資訊管理部", "戴柔心|資訊管理部", "王智增 Perry|DNT三部", "曹凱頤Kerry|DNT三部"],
+                    5: ["張汝溶 Anita|DNT-SPM二部", "Sandy Huang 黃莉玲|總經理室", "王景儀|總經理室", "黃聖雯|董事長室", "劉宥妘|董事長室", "劉懿萱|董事長室", "江衍坤|DNT-SPM二部", "陳奕伶|DNT-SPM二部", "StanChang張世泰 之眷屬|設備開發處", "StanChang張世泰|設備開發處"],
+                    6: ["李沁蓉Sherry|車用/新能源產品開發處", "李沁蓉Sherry 之眷屬|車用/新能源產品開發處", "蔡政洋|車用/新能源產品開發處", "蔡政洋 之眷屬|車用/新能源產品開發處", "許建忠|SQM", "楊斯評|SQM", "高嘉陽|SQM", "許尊榮|SQM", "劉孟竹|財會部", "徐識|昆山廠"],
+                    7: ["AMI|SCI-SPM", "吳坤展|高頻一部", "楊運昌|高頻四部", "May Hsieh|SCI三部", "Peter Liu|SCI 業務二部", "賴柏仰|SCI 業務二部", "楊勝合|SCI-PM", "陳俊嘉|SCI-SPM", "SASA|SCI一部", "周達人|SCI一部"],
+                    8: ["簡瑄蔓|董事長室", "李宜庭|董事長室", "李宜庭 之眷屬|董事長室", "易瑋鈴|人資行政部", "林瑀|人資行政部", "潘足珊|人資行政部", "江佳菱Cindy|人資行政部", "陳逸庭ABBY|人資行政部", "Mike Sun|DNT-SPM一部", "賴苡汶|DNT-SPM一部"],
+                    9: ["詹佩茹|DNT二部", "洪佳汶|DNT二部", "林伶|DNT二部", "Melody|DNT二部", "徐士強|DNT二部", "徐士強 之眷屬|DNT二部", "JAVE|財會部", "張璟瑄|財會部", "簡鈺暄|財會部", "張宇廷|財會部"],
+                    10: ["蔡巧羚|DNT二部", "莊惠鈞|DNT二部", "王怡潔Amber|DNT三部", "曾鈺婷Melody|DNT三部", "黃秀如（Sharon Huang )|DNT四部", "曹吉瑛|DNT四部", "吳基弘|DNT二部", "何雅琴|DNT二部", "徐世超|資訊管理部", "林至信(Kuni)|資訊管理部"],
+                    11: ["VeeraParitala愛士勇|DNT-SPM二部", "TinaChiu邱榆婷|DNT-SPM二部", "RitaChan詹宛兒|DNT-SPM二部", "游子萱|DNT二部", "林克倫|DNT二部", "林依晨|PTSPEED", "吳宜庭/Crystal|PTSPEED", "潘秀玉|DNT二部", "曹彩秀|PTSPEED", "陳温庭|PTSPEED"],
+                    12: ["林紘瑜|DNT-SPM一部", "邱于庭|DNT-SPM一部", "羅葉晨|DNT-SPM一部", "邱政陽|DNT-SPM一部", "姚皓崴|DNT一部", "翁智郁|DNT一部", "翁智郁 之眷屬|DNT一部", "翁婉芸 Joanne|SCI-PM", "李英蘭|SCI 業務二部", "林婷婉|SCI 業務二部"],
+                    13: ["Henry Chen|DNT-SPM一部", "陳詩媛|行銷Marketing", "周士鈞|DNT-SPM一部", "潘逸卿|DNT-SPM一部", "葉嘉琪|DNT一部", "陳妮娜|DNT一部", "陳妮娜 之眷屬|DNT一部", "洪嫻芳Dolly|DNT三部", "洪嫻芳Dolly 之眷屬|DNT三部", "李育瑄Sophia|DNT三部"],
+                    14: ["吳佩芳|DNT-SPM一部", "邱康懿|DNT-SPM一部", "劉宸頴|DNT-SPM一部", "張祐瑋York|DNT-SPM二部", "楊子毅|DNT-SPM一部", "施妍君|DNT一部", "莫玉芬|DNT一部", "陳佳吟|DNT四部", "黃雅萍|DNT四部", "林湘璇|DNT四部"],
+                    15: ["王聖文|DNT-SPM一部", "楊普安|DNT-SPM一部", "戴畢何|DNT-SPM一部", "許博盛Mike|DNT-SPM一部", "林玉姍|DNT二部", "賴錦泉|DNT二部", "翁翊真|DNT二部", "魏士富|SCI-SPM", "鄭櫻櫻|SCI-SPM", "盧國瑋KIMLU|SCI-SPM"],
+                    16: ["陳毅軒|DNT-SPM一部", "李慧玟|DNT-SPM一部", "曾胤齊|DNT-SPM一部", "曾胤齊 之眷屬|DNT-SPM一部", "林詩娜|SCI一部", "黃伊淩|SCI一部", "陳雅惠|SCI一部", "王秀娟|SCI一部", "Ammon Lin|SCI-SPM", "陸皇成|SCI-SPM"],
+                    17: ["李宜諼|DNT二部", "劉庭瑄|DNT二部", "江雨珊|DNT二部", "張采緁|DNT二部", "傅萱|SCI三部", "簡郁潔|DNT二部", "翁靜儀|SCI三部", "陳昭文|SCI三部", "張盈貞|SCI三部", "侯建如|SCI-PM"],
+                    18: ["林冠億|董事長室", "曾怡靜|董事長室", "林寶寶|董事長室", "林崇吉|資訊管理部", "王程|資訊管理部", "柳秋林|資訊管理部", "江禎夌|資訊管理部", "江招贊|資訊管理部", "張菀真|行銷Marketing"],
+                    19: ["吳永順|SCI一部", "游詠湄|SCI一部", "侯榮灝|SCI三部", "黃姿瑛|SCI三部", "Jessy Chang|SCI三部", "郭裕久|SCI三部", "RichardChang張旭峰|車用/新能源產品開發處", "PhilipYeh葉有財|車用/新能源產品開發處", "黃楚棋|車用/新能源產品開發處", "彭媛煜|車用/新能源產品開發處"],
+                    20: ["鐘金村|台北製造(NPI)", "傅秀芷|台北製造(間接)", "謝佳玹|台北製造(間接)", "王介宏|台北製造(間接)", "Joanna Lin|SCI一部", "Anna Yang|SCI一部", "林芝儀|SCI一部", "Vanessa|SCI一部", "王品淳|台北製造(間接)", "王彤瑄|台北製造(間接)"],
+                    21: ["許竣瑋|人資行政部", "廖睿豪|人資行政部", "周美鶴|人資行政部", "王浚滕|人資行政部", "王怡雯|資訊管理部", "張博涵|資訊管理部", "陳秀英|SQM", "張博閎|SQM", "張雅婷|SQM", "高瑋傑|SQM"],
+                    22: ["DawsonChang張軒瑋|車用/新能源產品開發處", "黃惠玲|車用/新能源產品開發處", "王柏崴|車用/新能源產品開發處", "Leo|車用/新能源產品開發處", "Hugh 柯昆榮|高頻二部", "李仲霖|高頻二部", "張琳|高頻二部", "陳怡珊|高頻三部", "孫海威|高頻三部", "林子元|高頻三部"],
+                    23: ["SamTseng曾博文|總經理室", "MickChang張逸民|設備開發處", "TimChen陳柏全|設備開發處", "陳文輝|設備開發處", "黃子祥|SQM", "林宏勳|高頻產品開發處", "洪奕婷|高頻產品開發處", "李孝森|高頻產品開發處", "蔡淑華|採購部", "張硯航|採購部"],
+                    24: ["李東昇|電子一部", "李健永|電子一部", "AmenChi姬中平|電子一部", "劉清弘|高頻四部", "許智恩|高頻四部", "劉永章|高頻四部", "方婉宜|高頻四部", "甘洛維|高頻四部", "水浩騰|高頻四部", "邱永瀚|高頻四部"],
+                    25: ["許翊琳|財會部", "葉珍禔|財會部", "邱清樹|高頻一部", "李燕玲|高頻一部", "黃冠瑋|高頻一部", "王品涵|高頻一部", "鮑勤鵬|高頻四部", "楊詔元|高頻四部", "李俊彥|高頻二部", "林祖蔭|高頻四部"],
+                    26: ["許朕銜|高頻一部", "邱妮|高頻一部", "呂彥賢|高頻一部", "賴玉|高頻一部", "張倩茹|高頻產品開發處", "張雅琪|高頻產品開發處", "賴宏萁|高頻二部", "李俊儀|高頻二部", "高啟德|DNT-SPM二部", "高啟德 之眷屬|DNT-SPM二部"],
+                    27: ["余佩玲|財會部", "林芸絜|財會部", "董蕙瑜|財會部", "葉宥伶|財會部", "黃士杰|高頻一部", "賴姵慈|高頻二部", "賴筠晴|高頻二部", "林宗堯|高頻三部", "高雅芬|高頻三部", "陳錫淇|高頻三部"],
+                    28: ["江沛嬑|財會部", "林谷諺|財會部", "蔡宜庭|財會部", "林文傑|財會部", "陳界評|高頻一部", "高一心|高頻一部", "洪子涵|高頻四部", "林學聖|高頻四部", "楊嘉輝|高頻四部", "陳冠宇|高頻四部"],
+                    29: ["林家弘|高頻三部", "吳博倫|高頻三部", "黃祥鎰|其他", "尤維毓|其他", "陳如岳|高頻三部", "薛立群|高頻三部", "王麗娟|高頻二部", "陳人維|高頻二部", "郭怡華|高頻二部", "楊庭宇|高頻二部"],
+                    30: ["陳紀宇|資訊管理部", "林心柔 Rema|資訊管理部", "賴正忠|高頻一部", "donald|高頻一部", "許劭榮|高頻一部", "Kelly Shih|資訊管理部", "黃佳榮|資訊管理部", "陳柏翰|DNT-SPM一部", "陳柏翰 之眷屬|DNT-SPM一部"],
+                    31: ["賴鴻祥|台北製造(間接)", "陳詩涵|台北製造(間接)", "范碩文|台北製造(間接)", "王家豪|台北製造(間接)", "王家豪 之眷屬|台北製造(間接)", "賴世陽|台北製造(間接)", "賴世陽 之眷屬|台北製造(間接)", "蔡嫚家|台北製造(間接)", "蔡嫚家 之眷屬|台北製造(間接)", "江柏亨|台北製造(直接)"],
+                    32: ["余雅筠|台北製造(直接)", "蘇晉瑋|台北製造(直接)", "潘金銀|台北製造(直接)", "梅貞|台北製造(直接)", "簡國平|台北製造(直接)", "簡恩德|台北製造(直接)", "鄭葦琪|台北製造(直接)", "陳立偉|台北製造(直接)", "鄭涵文|台北製造(直接)", "鄭涵文 之眷屬|台北製造(直接)"],
+                    33: ["許嘉真|台北製造(直接)", "丁觀舟|台北製造(直接)", "黎芳美|台北製造(直接)", "趙英英|台北製造(直接)", "陳家秝|台北製造(直接)", "羅茵|台北製造(間接)", "陳信佳|台北製造(間接)", "黃文昌|台北製造(NPI)", "陳志偉|台北製造(NPI)", "林育慶|台北製造(NPI)"],
+                    34: ["張淑梅|台北製造(直接)", "邱宇薰|台北製造(直接)", "廖婉惠|台北製造(直接)", "廖健鈞|台北製造(直接)", "呂式軒|台北製造(直接)", "黃淑婷|台北製造(直接)", "許寬紋|台北製造(直接)", "楊朝麟|台北製造(直接)", "Eva rusdiana|台北製造(直接)", "陳家駿|台北製造(直接)"],
+                    35: ["莊玉萍|台北製造(直接)", "王川豪|台北製造(直接)", "吳雪芳|台北製造(直接)", "蕭富榆|台北製造(直接)", "官怡君|台北製造(直接)", "張桂蓉|台北製造(直接)", "陳毓淩|台北製造(直接)", "陳毓淇|台北製造(直接)", "施淑芳|台北製造(直接)", "簡湋家|台北製造(直接)"],
+                    36: ["馮美華|台北製造(直接)", "康永琪|台北製造(直接)", "張雅華|台北製造(直接)", "蘇俊銘|台北製造(直接)", "朱祈瑄|台北製造(直接)", "李宛霖|台北製造(直接)", "陳甯璇|台北製造(直接)", "謝語宸|台北製造(直接)", "買占元|台北製造(直接)", "吳源祐|台北製造(直接)"],
+                    37: ["莫莉雅|台北製造(直接)", "陳冠融|台北製造(直接)", "艾維|台北製造(直接)", "Rendi Setiawan|台北製造(直接)", "迪娜|台北製造(直接)", "黃春蘭|台北製造(間接)", "陳玟伃|台北製造(間接)", "林修賢|高頻二部", "温育恆|財會部", "張祐福|資訊管理部"],
+                    38: ["呂育軒|台北製造(直接)", "布琪|台北製造(直接)", "簡鈴力|台北製造(直接)", "菲亞|台北製造(直接)", "March saptantiyo|台北製造(直接)", "蘇瑪|台北製造(直接)", "依卡|台北製造(直接)", "亥狄|台北製造(直接)", "達娣|台北製造(直接)", "雅妮|台北製造(直接)"],
+                    39: ["諾凡|台北製造(直接)", "德熙|台北製造(直接)", "阿迪|台北製造(直接)", "翁燕妮|台北製造(直接)", "AFIFUDIN|台北製造(直接)", "阿蒂|台北製造(直接)", "ZAENAB|台北製造(直接)", "安娜|台北製造(直接)", "曹乃倫|台北製造(直接)", "莉莎|台北製造(直接)"],
+                };
+                // 特殊桌：不顯示名單（貴賓席）
+                const SPECIAL = {
+                    1: { short: { zh: '主桌1', en: 'Head 1' }, full: { zh: '主桌1', en: 'Head Table 1' } },
+                    2: { short: { zh: '主桌2', en: 'Head 2' }, full: { zh: '主桌2', en: 'Head Table 2' } },
+                    40: { short: { zh: '酒水桌', en: 'Drinks' }, full: { zh: '酒水桌', en: 'Drinks Table' },
+                          note: { zh: '酒水區，不安排座位', en: 'Drinks station, no seating' }, noSeats: true }
+                };
+
+        const I18N = {
+            zh: {
+                badge: '宴席座位', title: '座位圖', sub: '點選桌號，放大查看同桌名單。',
+                ph: '輸入姓名，找到你的桌次', search: '搜尋姓名', stage: '舞台車', cab: '車頭', door: '後門', kitchen: '廚房',
+                legend: '圓桌 = 一桌，點一下看名單', zoomBadge: '同桌名單', back: '◀ 返回宴席資訊',
+                prev: '‹ 上一桌', next: '下一桌 ›', close: '關閉',
+                tableName: n => n + ' 號桌', tableAria: n => '第 ' + n + ' 桌',
+                blank: '（空位）', pending: '名單尚未公布', reserved: '貴賓席',
+                found: (name, t) => '「' + name + '」在 ' + t + ' 號桌',
+                foundMany: (c, t) => '找到 ' + c + ' 位，在 ' + t + ' 號桌',
+                none: '找不到這個名字，請確認姓名'
+            },
+            en: {
+                badge: 'Seating', title: 'Seating Chart', sub: 'Tap a table number to enlarge and see who sits there.',
+                ph: 'Type your name to find your table', search: 'Search name', stage: 'STAGE TRUCK', cab: 'CAB', door: 'Back Door', kitchen: 'Kitchen',
+                legend: 'Each circle is one table. Tap to see the list.', zoomBadge: 'Table guests', back: '◀ Back to Banquet Details',
+                prev: '‹ Prev', next: 'Next ›', close: 'Close',
+                tableName: n => 'Table ' + n, tableAria: n => 'Table ' + n,
+                blank: '(Empty seat)', pending: 'List not yet announced', reserved: 'Honored guests',
+                found: (name, t) => '\u201C' + name + '\u201D is at Table ' + t,
+                foundMany: (c, t) => c + ' matches, at Table ' + t,
+                none: 'No match. Please check the spelling.'
+            }
+        };
+
+        let current = null, query = '', built = false;
+        const $ = id => document.getElementById(id);
+        const L = () => (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'zh';
+        const norm = s => s.toLowerCase().replace(/\s+/g, '');
+        const nameOf = g => g.split('|')[0];
+        const unitOf = g => g.split('|')[1] || '';
+        const guests = n => (TABLE_DATA[n] || []).filter(Boolean);
+
+        function matchedTables() {
+            const q = norm(query);
+            if (!q) return [];
+            const out = [];
+            for (let n = 1; n <= TABLE_COUNT; n++) {
+                if (guests(n).some(g => norm(nameOf(g)).includes(q))) out.push(n);
+            }
+            return out;
+        }
+
+        function buildFloor() {
+            const floor = $('st-floor');
+            floor.innerHTML = '';
+            const order = FIRST_ROW.concat(
+                Array.from({ length: TABLE_COUNT - FIRST_ROW.length }, (_, i) => i + FIRST_ROW.length + 1));
+            for (const n of order) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'st-tbl';
+                b.dataset.n = n;
+                b.textContent = n;
+                b.addEventListener('click', () => openTable(n));
+                floor.appendChild(b);
+            }
+            const rem = order.length % 6;
+            if (rem) floor.children[order.length - rem].style.gridColumn = (7 - rem) + ' / span 2';
+        }
+
+        function refreshFloor() {
+            const lang = L(), t = I18N[lang];
+            const hits = matchedTables();
+            const hint = $('st-hint');
+            document.querySelectorAll('.st-tbl').forEach(b => {
+                const n = +b.dataset.n;
+                b.setAttribute('aria-label', t.tableAria(n));
+                const sp = SPECIAL[n];
+                b.textContent = sp ? sp.short[lang] : n;
+                b.classList.toggle('st-special', !!sp);
+                const isHit = hits.includes(n);
+                b.classList.toggle('st-hit', isHit);
+                b.classList.toggle('st-dim', hits.length > 0 && !isHit);
+            });
+            if (!query.trim()) hint.textContent = '';
+            else if (!hits.length) hint.textContent = t.none;
+            else if (hits.length === 1) {
+                const q = norm(query);
+                const g = guests(hits[0]).filter(x => norm(nameOf(x)).includes(q));
+                hint.textContent = g.length === 1 ? t.found(nameOf(g[0]), hits[0]) : t.foundMany(g.length, hits[0]);
+            } else hint.textContent = hits.map(n => t.tableName(n)).join('\u3001');
+        }
+
+        function openTable(n) {
+            current = n;
+            renderTable();
+            $('st-overlay').classList.add('st-open');
+            $('st-close-btn').focus();
+        }
+        function closeTable() {
+            $('st-overlay').classList.remove('st-open');
+            const b = document.querySelector('.st-tbl[data-n="' + current + '"]');
+            if (b) b.focus();
+            current = null;
+        }
+        function step(d) {
+            current = ((current - 1 + d + TABLE_COUNT) % TABLE_COUNT) + 1;
+            renderTable();
+        }
+
+        function renderTable() {
+            const lang = L(), t = I18N[lang];
+            const list = guests(current);
+            const q = norm(query);
+            const sp = SPECIAL[current];
+            $('st-zoom-h').textContent = sp ? sp.full[lang] : t.tableName(current);
+
+            const round = $('st-round');
+            round.innerHTML = '<div class="st-top' + (sp ? ' st-special' : '') + '">' + (sp ? sp.short[lang] : current) + '</div>';
+            for (let i = 0; i < (sp && sp.noSeats ? 0 : SEATS); i++) {
+                const a = (i / SEATS) * Math.PI * 2 - Math.PI / 2;
+                const s = document.createElement('div');
+                s.className = 'st-seat' + (list[i] || sp ? '' : ' st-empty');
+                s.style.left = (50 + 43 * Math.cos(a)) + '%';
+                s.style.top = (50 + 43 * Math.sin(a)) + '%';
+                s.textContent = i + 1;
+                round.appendChild(s);
+            }
+
+            const ul = $('st-names');
+            ul.innerHTML = '';
+            if (!list.length) {
+                const li = document.createElement('li');
+                li.className = 'st-blank';
+                const sp2 = document.createElement('span');
+                sp2.className = 'st-nm';
+                sp2.textContent = sp ? (sp.note ? sp.note[lang] : t.reserved) : t.pending;
+                li.appendChild(sp2);
+                ul.appendChild(li);
+            } else {
+                for (let i = 0; i < SEATS; i++) {
+                    const entry = list[i];
+                    const name = entry ? nameOf(entry) : '';
+                    const unit = entry ? unitOf(entry) : '';
+                    const li = document.createElement('li');
+                    li.className = name ? (q && norm(name).includes(q) ? 'st-match' : '') : 'st-blank';
+                    const no = document.createElement('span');
+                    no.className = 'st-no';
+                    no.textContent = i + 1;
+                    const nm = document.createElement('span');
+                    nm.className = 'st-nm';
+                    nm.textContent = name || t.blank;
+                    const txt = document.createElement('div');
+                    txt.className = 'st-txt';
+                    txt.append(nm);
+                    if (unit) {
+                        const un = document.createElement('span');
+                        un.className = 'st-un';
+                        un.textContent = unit;
+                        txt.append(un);
+                    }
+                    li.append(no, txt);
+                    ul.appendChild(li);
+                }
+            }
+            fitList();
+        }
+
+        function fitList() {
+            const card = $('st-zoom-card'), ul = $('st-names');
+            ul.style.maxHeight = '';
+            const room = card.clientHeight - ($('st-round').offsetHeight + 190);
+            ul.style.maxHeight = Math.max(120, room) + 'px';
+        }
+
+        /* language: called by the page-wide setLang() and when the scene opens */
+        window.seatingRefreshLang = function () {
+            const t = I18N[L()];
+            document.querySelectorAll('[data-st]').forEach(el => { el.textContent = t[el.dataset.st]; });
+            document.querySelectorAll('[data-st-ph]').forEach(el => { el.placeholder = t[el.dataset.stPh]; });
+            document.querySelectorAll('[data-st-aria]').forEach(el => { el.setAttribute('aria-label', t[el.dataset.stAria]); });
+            if (!built) return;
+            refreshFloor();
+            if (current) renderTable();
+        };
+
+        window.seatingInit = function () {
+            if (!built) {
+                built = true;
+                buildFloor();
+                $('st-q').addEventListener('input', e => { query = e.target.value; refreshFloor(); });
+                $('st-close-x').addEventListener('click', closeTable);
+                $('st-close-btn').addEventListener('click', closeTable);
+                $('st-prev').addEventListener('click', () => step(-1));
+                $('st-next').addEventListener('click', () => step(1));
+                $('st-overlay').addEventListener('click', e => { if (e.target === $('st-overlay')) closeTable(); });
+                document.addEventListener('keydown', e => {
+                    if (!current) return;
+                    if (e.key === 'Escape') closeTable();
+                    else if (e.key === 'ArrowLeft') step(-1);
+                    else if (e.key === 'ArrowRight') step(1);
+                });
+                window.addEventListener('resize', () => { if (current) fitList(); });
+            }
+            window.seatingRefreshLang();
+        };
+    })();
+    </script>
     <script>
         /* ============================================================
            中 / EN language switch (same page, no reload)
@@ -1738,6 +2384,8 @@
             "開席啦！派對開始！": "It’s showtime! Let the party begin!",
             "點圖放大／縮小，放大後可滑動查看": "Tap the image to zoom in/out; scroll to pan when zoomed",
             "關閉": "Close",
+            "座位表": "Seating Chart",
+            "查詢你的桌次・同桌名單": "Find your table · See who sits with you",
             "尾牙場地導覽圖": "Year-end party venue map",
             "關閉視窗": "Close window",
             "資訊標題": "Title",
@@ -1906,6 +2554,7 @@
             document.querySelectorAll('#lang-toggle button').forEach(b =>
                 b.setAttribute('aria-pressed', String(b.dataset.lang === currentLang)));
             if (persist) { try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {} }
+            if (typeof window.seatingRefreshLang === 'function') window.seatingRefreshLang();
             // text length changes, so re-fit the active scene
             if (typeof fitScene === 'function') { fitScene(); setTimeout(fitScene, 60); }
         }
