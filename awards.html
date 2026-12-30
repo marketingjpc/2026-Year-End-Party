@@ -154,12 +154,15 @@ figcaption{line-height:1.5;padding:8px 6px 2px}
 #shut{position:sticky;top:0;z-index:6;float:right;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:var(--red);color:var(--paper);font:700 20px var(--serif);cursor:pointer}
 #panel>section{clear:both}
 body:has(#panel[open]){overflow:hidden}
+.links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:-4px 0 14px}
+.links #instant,.links #more{background:#FFFDF9;color:var(--deep);border:1.5px solid var(--red);border-radius:999px;box-shadow:none;padding:8px 18px;font:700 14px var(--serif);letter-spacing:.05em;text-decoration:none;cursor:pointer}
+.links #instant:hover,.links #more:hover{background:var(--red);color:var(--paper)}
 </style>
 </head>
 <body>
 <canvas id="wall" aria-hidden="true"></canvas>
 <div class="wrap">
-<header><h1>尾牙回味錄</h1><p>JPC 尾牙辦桌</p></header>
+<header><h1>尾牙回味錄</h1><p>2026 JPC尾牙辦桌</p></header>
 <section class="sheet video" aria-label="看影片"><h2>看影片</h2><div id="player">影片準備中，敬請期待</div></section>
 <nav role="tablist">
 <button role="tab" aria-selected="false" data-t="lottery">抽獎得獎名單</button>
@@ -171,7 +174,7 @@ body:has(#panel[open]){overflow:hidden}
 <section id="lottery" hidden><h2>摸彩紅榜</h2>
 <input id="q" type="search" placeholder="輸入姓名或單位，看看有沒有中" aria-label="搜尋得獎者">
 <div id="picks"></div><p id="tip">點一個紅包，揭曉得獎名單</p><div id="prizes"></div><p id="count" role="status"></p><p id="none" hidden>榜上沒有符合的資料，請確認姓名或單位。</p></section>
-<section id="photos" hidden><div class="albumhead"><h2>活動相簿</h2><button type="button" id="more">點我看更多 →</button></div><div class="album" id="album"></div><div class="arrows"><button type="button" data-d="-1" aria-label="上一張">‹</button><button type="button" data-d="1" aria-label="下一張">›</button></div><p class="swipe">左右滑動看照片，點一下放大</p></section>
+<section id="photos" hidden><div class="albumhead"><h2>活動相簿</h2></div><div class="links"><button type="button" id="instant">當晚即印相片</button><button type="button" id="more">其他精彩照片</button></div><div class="album" id="album"></div><div class="arrows"><button type="button" data-d="-1" aria-label="上一張">‹</button><button type="button" data-d="1" aria-label="下一張">›</button></div><p class="swipe">左右滑動看照片，點一下放大</p></section>
 <section id="contest" hidden><h2>比賽榮譽榜</h2><div id="certs"></div></section>
 </dialog>
 <footer>呷飽飽、抽大獎，明年再相會</footer>
@@ -235,8 +238,9 @@ const PHOTOS = [
   ["https://marketingjpc.github.io/2026-Year-End-Party-Photos/33.jpg","感謝支持：大拇指按讚，有您真好"],
   ["https://marketingjpc.github.io/2026-Year-End-Party-Photos/34.jpg","圓滿賦歸：笑容打包，明年再相會"]
 ];
-// 「點我看更多」的相簿網址（例如雲端硬碟）；網址好了貼在引號內
-const MORE_URL = "";
+// 兩顆相簿按鈕的網址（例如雲端硬碟）；網址好了貼在引號內
+const INSTANT_URL = ""; // 當晚即印相片
+const MORE_URL = "";    // 其他精彩照片
 // 影片：YouTube 網址，或影片檔路徑（例如 video.mp4）
 const VIDEO_URL = "";
 // 比賽：[比賽名稱, [[名次, 隊伍, 獎金, ["姓名|部門", ...]], ...]]
@@ -309,11 +313,14 @@ if(VIDEO_URL){
   $('player').replaceChildren(v);
 }
 const al=$('album');
-$('more').onclick=()=>{
-  if(MORE_URL){window.open(MORE_URL,'_blank','noopener');return}
-  $('more').textContent='相簿整理中，敬請期待';
-  setTimeout(()=>$('more').textContent='點我看更多 →',2000);
-};
+[['instant',INSTANT_URL],['more',MORE_URL]].forEach(([id,url])=>{
+  const b=$(id),html=b.innerHTML;
+  b.onclick=()=>{
+    if(url){window.open(url,'_blank','noopener');return}
+    b.textContent='整理中，敬請期待';
+    setTimeout(()=>b.innerHTML=html,2000);
+  };
+});
 function go(d){
   const mid=e=>{const r=e.getBoundingClientRect();return r.left+r.width/2};
   const f=[...al.children],c=mid(al);
