@@ -46,6 +46,7 @@ figcaption{text-align:center;font:700 14px var(--serif);padding-top:6px}
 #box{border:8px solid #FFFDF9;padding:0;max-width:94vw;background:#000}
 #box img{display:block;max-width:100%;max-height:80vh}
 #box::backdrop{background:rgba(0,0,0,.85)}
+#box #save{background:var(--gold);color:var(--ink)}
 #box button{width:100%;padding:10px;border:0;background:var(--paper);font:700 16px var(--serif);cursor:pointer}
 [hidden]{display:none!important}
 footer{text-align:center;color:var(--gold);padding:18px;font-family:var(--serif)}
@@ -157,12 +158,22 @@ body:has(#panel[open]){overflow:hidden}
 .links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:-4px 0 14px}
 .links #instant,.links #more{background:#FFFDF9;color:var(--deep);border:1.5px solid var(--red);border-radius:999px;box-shadow:none;padding:8px 18px;font:700 14px var(--serif);letter-spacing:.05em;text-decoration:none;cursor:pointer}
 .links #instant:hover,.links #more:hover{background:var(--red);color:var(--paper)}
+/* 下載與保存期限提示 */
+#photos .swipe{margin:0 0 14px;color:var(--ink);font:700 15px/1.8 var(--serif)}
+#photos .swipe span{display:block;font-weight:400;font-size:13px;color:#75634F}
+#photos .swipe span.en{margin-top:8px;font-family:'Noto Sans TC',sans-serif;line-height:1.6}
+#photos .swipe strong{color:var(--red);font-size:15px;background:linear-gradient(transparent 62%,rgba(216,162,62,.55) 0)}
+#lang{display:inline-flex;margin-top:12px;border:1px solid var(--gold);border-radius:999px;overflow:hidden}
+#lang button{min-width:88px;border:0;padding:7px 14px;background:none;color:#FBE3A6;font:700 14px var(--serif);cursor:pointer}
+#lang button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+html[lang=en] #picks button::before{content:'★'}
+html[lang=en] h1,html[lang=en] h2,html[lang=en] header p{letter-spacing:.03em}
 </style>
 </head>
 <body>
 <canvas id="wall" aria-hidden="true"></canvas>
 <div class="wrap">
-<header><h1>尾牙回味錄</h1><p>2026 JPC尾牙辦桌</p></header>
+<header><h1>尾牙回味錄</h1><p>2026 JPC尾牙辦桌</p><div id="lang" role="group" aria-label="Language"><button type="button" data-l="zh">中文</button><button type="button" data-l="en" lang="en">English</button></div></header>
 <section class="sheet video" aria-label="看影片"><h2>看影片</h2><div id="player">影片準備中，敬請期待</div></section>
 <nav role="tablist">
 <button role="tab" aria-selected="false" data-t="lottery">抽獎得獎名單</button>
@@ -174,12 +185,12 @@ body:has(#panel[open]){overflow:hidden}
 <section id="lottery" hidden><h2>摸彩紅榜</h2>
 <input id="q" type="search" placeholder="輸入姓名或單位，看看有沒有中" aria-label="搜尋得獎者">
 <div id="picks"></div><p id="tip">點一個紅包，揭曉得獎名單</p><div id="prizes"></div><p id="count" role="status"></p><p id="none" hidden>榜上沒有符合的資料，請確認姓名或單位。</p></section>
-<section id="photos" hidden><div class="albumhead"><h2>活動相簿</h2></div><div class="links"><button type="button" id="instant">當晚即印相片</button><button type="button" id="more">其他精彩照片</button></div><div class="album" id="album"></div><div class="arrows"><button type="button" data-d="-1" aria-label="上一張">‹</button><button type="button" data-d="1" aria-label="下一張">›</button></div><p class="swipe">左右滑動看照片，點一下放大</p></section>
+<section id="photos" hidden><div class="albumhead"><h2>活動相簿</h2></div><p class="swipe">左右滑動看照片，點一下放大即可下載！<span>即拍即印與精彩照片皆開放保存至 <strong>2/1 止</strong>喔～</span></p><div class="links"><button type="button" id="instant">即拍即印</button><button type="button" id="more">精彩照片</button></div><div class="album" id="album"></div><div class="arrows"><button type="button" data-d="-1" aria-label="上一張">‹</button><button type="button" data-d="1" aria-label="下一張">›</button></div></section>
 <section id="contest" hidden><h2>比賽榮譽榜</h2><div id="certs"></div></section>
 </dialog>
 <footer>呷飽飽、抽大獎，明年再相會</footer>
 </div>
-<dialog id="box"><img id="big" alt=""><div class="bar"><button type="button" id="prev">‹ 上一張</button><button type="button" onclick="box.close()">關閉</button><button type="button" id="next">下一張 ›</button></div></dialog>
+<dialog id="box"><img id="big" alt=""><div class="bar"><button type="button" id="prev">‹ 上一張</button><button type="button" onclick="box.close()">關閉</button><button type="button" id="next">下一張 ›</button></div><button type="button" id="save">下載這張照片</button></dialog>
 <script>
 /* ===== 只要改這一區 ===== */
 // 抽獎：[獎項, 獎品, ["姓名|單位", ...]]
@@ -239,8 +250,8 @@ const PHOTOS = [
   ["https://marketingjpc.github.io/2026-Year-End-Party-Photos/34.jpg","圓滿賦歸：笑容打包，明年再相會"]
 ];
 // 兩顆相簿按鈕的網址（例如雲端硬碟）；網址好了貼在引號內
-const INSTANT_URL = ""; // 當晚即印相片
-const MORE_URL = "";    // 其他精彩照片
+const INSTANT_URL = "https://photos.app.goo.gl/Bvi5Kykuio43U4U6A"; // 即拍即印
+const MORE_URL = "https://photos.app.goo.gl/Wzqx682PkVuBWx5E6";    // 精彩照片
 // 影片：YouTube 網址，或影片檔路徑（例如 video.mp4）
 const VIDEO_URL = "";
 // 比賽：[比賽名稱, [[名次, 隊伍, 獎金, ["姓名|部門", ...]], ...]]
@@ -259,7 +270,7 @@ function el(tag, text, parent, cls){const e=document.createElement(tag);if(text)
 PRIZES.forEach(([name,item,people])=>{
   const c=el('div','',$('prizes'),'prize');c.hidden=true;el('h3',name,c);el('small',item+'｜'+people.length+' 名',c);
   const u=el('ul','',c);
-  people.forEach(p=>{const [n,d]=p.split('|');el('span',d,el('li',n,u))});
+  people.forEach(p=>{const [n,d]=p.split('|');const li=el('li',n,u);li.dataset.k=p;el('span',d,li)});
 });
 let pick=-1;
 const norm=s=>s.toLowerCase().replaceAll('溫','温');
@@ -267,7 +278,7 @@ function show(){
   const k=norm($('q').value.trim());let found=0;
   document.querySelectorAll('.prize').forEach((c,i)=>{
     let any=0;
-    c.querySelectorAll('li').forEach(li=>{const m=!k||norm(li.textContent).includes(k);li.hidden=!m;li.classList.toggle('hit',!!k&&m);if(m)any++});
+    c.querySelectorAll('li').forEach(li=>{const m=!k||norm(li.dataset.k+li.textContent).includes(k);li.hidden=!m;li.classList.toggle('hit',!!k&&m);if(m)any++});
     c.hidden=k?!any:i!==pick;found+=any;
   });
   [...$('picks').children].forEach((b,i)=>b.setAttribute('aria-pressed',!k&&i===pick));
@@ -424,6 +435,60 @@ function step(d){const s=shots();if(!s.length)return;cur=(cur+d+s.length)%s.leng
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('box').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 $('box').addEventListener('click',e=>{if(e.target===$('box'))$('box').close()});
+// 下載放大中的照片；抓不到檔案時改開新分頁，讓使用者長按儲存
+$('save').onclick=async()=>{
+  const src=$('big').src;
+  try{
+    const res=await fetch(src);
+    if(!res.ok)throw new Error(res.status);
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(await res.blob());
+    a.download='JPC尾牙-'+src.split('/').pop();
+    $('box').appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+  }catch(e){window.open(src,'_blank','noopener')}
+};
+// 中英切換：姓名保留原文
+const EN={"今晚的主角，在看板前就定位": "The stars of the night take their places at the backdrop", "姊妹們手勢一比，復古女伶登場": "Sisters strike a pose: the retro divas have arrived", "聖誕樹下合影，今晚咱們都是主角": "By the Christmas tree: tonight we're all the stars", "愛心手勢到位，繽紛點點好吸睛": "Finger hearts up, and those bright polka dots pop", "黑白經典裝扮，歡笑擠滿鏡頭": "Classic black and white, and a frame full of laughter", "彈珠汽水、戳戳樂，童年回憶開張": "Marble soda and poke-a-prize: childhood is open for business", "紅布條下擺個酷，復古派對報到": "Keeping it cool under the red banner at the retro party", "紅布條高高掛，大小朋友一起亮相": "Under the red banner, grown-ups and little ones together", "小公主看得目不轉睛，草編童玩慢慢成形": "A little princess watches closely as a straw toy takes shape", "手把手教學，一根草葉編出好手藝": "Hands-on lessons: one blade of grass, one fine craft", "作品完成！草編螃蟹活靈活現": "Done! A lifelike woven grass crab", "舞台開講：辦桌大菜準備上桌": "On stage: the banquet feast is about to be served", "帥氣主持人合照，氣氛嗨起來": "A photo with our dashing hosts as the mood heats up", "祥獅獻瑞，熱鬧開場": "The lion dance brings good fortune to the opening", "總經理開講，全場聚焦": "The General Manager speaks, and all eyes are on stage", "董事長致詞，溫暖祝福送給大家": "The Chairman sends warm wishes to everyone", "全場舉杯，敬大家一年的辛勞": "Everyone raises a glass to a year of hard work", "全員到齊，笑一個！": "Everybody's here. Smile!", "AMI 感謝：一句真心話，全場會心一笑": "AMI says thanks: heartfelt words and knowing smiles", "捧花比心，二十年相伴感謝有你": "Bouquet and heart signs: thank you for twenty years together", "鋼管舞登場，全場驚呼": "The pole dance begins and the room gasps", "手機舉高高，好姊妹好兄弟一起入鏡": "Phones up high as good friends squeeze into the shot", "滿桌好料、滿場舉杯，乾啦！": "Great food, raised glasses everywhere. Cheers!", "舞台前舉杯，敬大家明年更旺": "A toast by the stage to an even better year ahead", "旗袍風華，舞台前乾一杯": "Qipao elegance and a toast by the stage", "舉杯同樂，好姊妹好同事乾一杯": "Raising a glass with good friends and colleagues", "滿桌敬酒，歡呼聲一桌接一桌": "Toasts all round, with cheers from table to table", "好戲開鑼：第一組登台": "Showtime: the first team takes the stage", "好歌一首接一首，大家聽歌拍手": "One great song after another, with everyone clapping along", "第二組接棒：Roadmap 上路囉": "Team two takes over: Roadmap hits the road", "第三組上場：復古舞步嗨起來": "Team three: retro dance moves fire up the crowd", "第四組壓軸：樂團開唱，嗨翻全場": "Team four closes the show as the band rocks the house", "幕後大功臣，辛苦了！": "To the heroes behind the scenes: thank you!", "恭喜中獎！幸運得主大合影": "Congratulations! A group photo of our lucky winners", "歡喜加碼！祥獅送福氣": "A bonus prize! The lion delivers good fortune", "十萬大獎揭曉，全場按讚": "The NT$100,000 prize is revealed to thumbs up all round", "2026 福委重點回顧：好福利一次報你知": "2026 Welfare Committee highlights: the year's benefits", "感謝支持：大拇指按讚，有您真好": "Thumbs up for your support. We're glad to have you", "圓滿賦歸：笑容打包，明年再相會": "Home with a smile. See you next year!", "JPC 尾牙回味錄": "JPC Year-End Party Memories", "尾牙回味錄": "Year-End Party Memories", "2026 JPC尾牙辦桌": "2026 JPC Year-End Banquet", "看影片": "Watch the video", "影片準備中，敬請期待": "Video coming soon", "抽獎得獎名單": "Lucky draw winners", "活動照片": "Event photos", "比賽得獎名單": "Contest winners", "關閉視窗": "Close window", "摸彩紅榜": "Lucky draw honor roll", "輸入姓名或單位，看看有沒有中": "Search by name or department", "搜尋得獎者": "Search winners", "點一個紅包，揭曉得獎名單": "Tap a red envelope to see the winners", "榜上沒有符合的資料，請確認姓名或單位。": "No matches. Please check the name or department.", "活動相簿": "Photo album", "即拍即印": "Instant prints", "精彩照片": "Highlights", "上一張": "Previous photo", "下一張": "Next photo", "左右滑動看照片，點一下放大即可下載！": "Swipe to browse, then tap a photo to enlarge and download it.", "即拍即印與精彩照片皆開放保存至": "Instant prints and highlights are available until", "2/1 止": "Feb 1", "喔～": ".", "比賽榮譽榜": "Contest honor roll", "呷飽飽、抽大獎，明年再相會": "Good food, big prizes. See you next year!", "‹ 上一張": "‹ Previous", "關閉": "Close", "下一張 ›": "Next ›", "下載這張照片": "Download this photo", "照片準備中": "Photo coming soon", "整理中，敬請期待": "Coming soon", "收合，回到紅包": "Back to the red envelopes", "尾牙影片": "Party video", "JC 加碼": "Bonus from JC", "Wilson 加碼": "Bonus from Wilson", "張姐加碼": "Bonus from 張姐", "Jason 加碼": "Bonus from Jason", "尾牙摸彩": "Year-end draw", "尾牙表演競賽": "Performance contest", "第一名": "1st place", "第二名": "2nd place", "第三名": "3rd place", "參加獎": "Participation prize", "神秘巨星": "Mystery Superstars", "2027(168)車隊": "2027 (168) Motorcade", "甜蜜蜜代表我的心機": "Sweet Talk, Secret Schemes", "美英二人組": "The Mei-Ying Duo", "JC與樂團": "JC and the band"};
+const DEPT={'財會部':'Finance & Accounting','設備開發處':'Equipment Development','資訊管理部':'IT Management','董事長室':"Chairman's Office",'總經理室':"GM's Office",'高頻產品開發處':'High Frequency Product Development','人資行政部':'HR & Admin','鴻富製造':'Hongfu Manufacturing','行銷Marketing':'Marketing','SCI-電子':'SCI Electronics'};
+const num={一:1,二:2,三:3,四:4};
+function tr(z){
+  const t=z.trim();if(!t)return z;
+  let m,o=EN[t]||DEPT[t];
+  if(!o){
+    if(m=t.match(/^(\d+)萬元$/))o='NT$'+(m[1]*10000).toLocaleString('en-US');
+    else if(m=t.match(/^獎金 ([\d,]+)元$/))o='Prize NT$'+m[1];
+    else if(m=t.match(/^(.+)｜(\d+) 名$/))o=tr(m[1])+' | '+m[2]+(m[2]==='1'?' winner':' winners');
+    else if(m=t.match(/^找到 (\d+) 筆得獎紀錄$/))o='Results found: '+m[1];
+    else if(m=t.match(/^台北製造\((直接|直|間|NPI)\)$/))o='Taipei Mfg. ('+({直接:'Direct',直:'Direct',間:'Indirect'}[m[1]]||m[1])+')';
+    else if(m=t.match(/^(高頻|線束|DNT-SPM|DNT|SCI)([一二三四])部$/))o=({高頻:'High Frequency',線束:'Wire Harness'}[m[1]]||m[1])+' Dept. '+num[m[2]];
+  }
+  return o?z.replace(t,()=>o):z;
+}
+let lang='zh';
+try{lang=localStorage.getItem('lang')||'zh'}catch(e){}
+const q0=new URLSearchParams(location.search).get('lang');if(q0)lang=q0;
+const seen=new WeakMap,ATTRS=['alt','aria-label','placeholder','title'];
+function swap(node,key,value,set){
+  let m=seen.get(node);if(!m)seen.set(node,m={});
+  if(!m[key]||m[key].out!==value)m[key]={zh:value};
+  const out=lang==='en'?tr(m[key].zh):m[key].zh;
+  m[key].out=out;if(out!==value)set(out);
+}
+function walk(n){
+  if(n.nodeType===3){swap(n,'text',n.data,v=>n.data=v);return}
+  if(n.nodeType!==1||n.id==='lang'||/^(SCRIPT|STYLE)$/.test(n.tagName))return;
+  ATTRS.forEach(a=>{if(n.hasAttribute(a))swap(n,a,n.getAttribute(a),v=>n.setAttribute(a,v))});
+  n.childNodes.forEach(walk);
+}
+function apply(){
+  document.documentElement.lang=lang==='en'?'en':'zh-TW';
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===(lang==='en'?'en':'zh')));
+  walk(document.head);walk(document.body);
+}
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('lang',lang)}catch(e){}apply()});
+apply();
+new MutationObserver(list=>list.forEach(x=>walk(x.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 // 分享連結：網址加 #lottery、#photos、#contest 可直接開啟該區
 const want=document.querySelector('[role=tab][data-t="'+location.hash.slice(1)+'"]');
 if(want)want.click();
